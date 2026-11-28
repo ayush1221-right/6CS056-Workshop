@@ -11,7 +11,7 @@
         <table class="table table-striped align-middle">
             <thead>
                 <tr>
-                    <th>#</th><th>Name</th><th>Email</th><th>Phone</th><th>Date of birth</th>
+                    <th>#</th><th>Name</th><th>Email</th><th>Phone</th><th>Address</th><th>Date of birth</th>
                     <th class="text-end">Actions</th>
                 </tr>
             </thead>
@@ -22,6 +22,7 @@
                     <td>{{ $student->name }}</td>
                     <td>{{ $student->email }}</td>
                     <td>{{ $student->phone }}</td>
+                    <td>{{ $student->address }}</td>
                     <td>{{ $student->date_of_birth->format('d M Y') }}</td>
                     <td class="text-end">
                         <a href="{{ route('students.show', $student) }}" class="btn btn-sm btn-info">View</a>
@@ -35,7 +36,7 @@
                     </td>
                 </tr>
             @empty
-                <tr><td colspan="6" class="text-center text-muted">No students yet.</td></tr>
+                <tr><td colspan="7" class="text-center text-muted">No students yet.</td></tr>
             @endforelse
             </tbody>
         </table>
