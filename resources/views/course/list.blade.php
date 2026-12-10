@@ -2,6 +2,15 @@
     <h1>Courses</h1>
     <a href="{{ route('courses.create') }}" class="btn">Create Course</a>
 
+    <div class="form-group">
+        <label for="course-search">Search Courses</label>
+        <input
+            type="search"
+            id="course-search"
+            placeholder="Search by course name..."
+        >
+    </div>
+
     <table>
         <thead>
             <tr>
@@ -14,7 +23,7 @@
                 <th>Actions</th>
             </tr>
         </thead>
-        <tbody>
+        <tbody id="course-results">
             @forelse($courses as $course)
                 <tr>
                     <td>{{ $course->id }}</td>
@@ -36,4 +45,96 @@
             @endforelse
         </tbody>
     </table>
+
+    <script>
+    const csrfToken = "{{ csrf_token() }}";
+    const searchInput = document.querySelector('#course-search');
+    const courseResults = document.querySelector('#course-results');
+
+    let searchTimeout;
+    let searchController = null;
+
+    function escapeHtml(value) {
+        const div = document.createElement('div');
+        div.textContent = value ?? '';
+        return div.innerHTML;
+    }
+
+    async function searchCourses(search) {
+        // Abort the previous request
+        if (searchController) {
+            searchController.abort();
+        }
+        searchController = new AbortController();
+
+        try {
+            // Build URLSearchParams with the search term
+            const params = new URLSearchParams({ search: search });
+
+            // Send a fetch request to the /courses/search route
+            const response = await fetch(`/courses/search?${params}`, {
+                headers: { 'Accept': 'application/json' },
+                signal: searchController.signal
+            });
+
+            // Check the response status
+            if (!response.ok) {
+                throw new Error(`Server error: ${response.status}`);
+            }
+
+            const courses = await response.json();
+
+            if (courses.length === 0) {
+                courseResults.innerHTML = '<tr><td colspan="7">No courses found.</td></tr>';
+                return;
+            }
+
+            // Update the table using buildTableRow
+            courseResults.innerHTML = courses.map(buildTableRow).join('');
+        } catch (error) {
+            if (error.name === 'AbortError') {
+                return;
+            }
+            courseResults.innerHTML = '<tr><td colspan="7">Something went wrong. Please try again.</td></tr>';
+        }
+    }
+
+    // Debounced search
+    searchInput.addEventListener('input', function () {
+        // Clear the previous timeout
+        clearTimeout(searchTimeout);
+        // Create a new timeout
+        searchTimeout = setTimeout(() => {
+            searchCourses(this.value);
+        }, 400);
+    });
+
+    function buildTableRow(course) {
+        const fee = Number(course.fee).toLocaleString('en-US', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+        const active = course.is_active === true || course.is_active === 1 || course.is_active === '1';
+
+        return `
+        <tr>
+            <td>${course.id}</td>
+            <td>${escapeHtml(course.name)}</td>
+            <td>${escapeHtml(course.duration)} weeks</td>
+            <td>${fee}</td>
+            <td>${escapeHtml(course.difficulty)}</td>
+            <td>${active ? 'Yes' : 'No'}</td>
+            <td>
+                <a href="/courses/${course.id}">View</a>
+                <a href="/courses/${course.id}/edit">Edit</a>
+                <form action="/courses/${course.id}" method="POST" class="inlineform"
+                      onsubmit="return confirm('Are you sure you want to delete this record?')">
+                    <input type="hidden" name="_token" value="${csrfToken}" autocomplete="off">
+                    <input type="hidden" name="_method" value="DELETE">
+                    <button type="submit" class="btn">Delete</button>
+                </form>
+            </td>
+        </tr>`;
+    }
+    </script>
 </x-layouts.app>
