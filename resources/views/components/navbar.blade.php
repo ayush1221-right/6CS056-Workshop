@@ -1,30 +1,30 @@
-<nav class="navbar">
-    <a href="{{ url('/') }}" class="brand">Training Institute</a>
+<nav class="flex flex-col items-center gap-3 bg-gray-900 px-4 py-3 text-white md:flex-row md:justify-between md:px-6">
+    <a href="{{ url('/') }}" class="text-xl font-bold">Training Institute</a>
 
-    <div>
+    <div class="flex flex-wrap items-center justify-center gap-2">
         @auth
             <a href="{{ route('courses.index') }}"
-               class="{{ request()->routeIs('courses.*') ? 'active' : '' }}">
+               class="rounded-md px-3 py-2 text-sm font-medium hover:bg-gray-700 {{ request()->routeIs('courses.*') ? 'bg-gray-700 text-white' : 'text-gray-300' }}">
                 Courses
             </a>
             <a href="{{ route('students.index') }}"
-               class="{{ request()->routeIs('students.*') ? 'active' : '' }}">
+               class="rounded-md px-3 py-2 text-sm font-medium hover:bg-gray-700 {{ request()->routeIs('students.*') ? 'bg-gray-700 text-white' : 'text-gray-300' }}">
                 Students
             </a>
 
-            <form action="{{ route('logout') }}" method="POST" class="inline-form">
+            <form action="{{ route('logout') }}" method="POST" class="inline">
                 @csrf
-                <button type="submit" class="btn">Log Out</button>
+                <button type="submit" class="cursor-pointer rounded-md px-3 py-2 text-sm font-medium text-gray-300 hover:bg-gray-700 hover:text-white">Log Out</button>
             </form>
         @endauth
 
         @guest
             <a href="{{ route('register') }}"
-               class="{{ request()->routeIs('register') ? 'active' : '' }}">
+               class="rounded-md px-3 py-2 text-sm font-medium hover:bg-gray-700 {{ request()->routeIs('register') ? 'bg-gray-700 text-white' : 'text-gray-300' }}">
                 Register
             </a>
             <a href="{{ route('login') }}"
-               class="{{ request()->routeIs('login') ? 'active' : '' }}">
+               class="rounded-md px-3 py-2 text-sm font-medium hover:bg-gray-700 {{ request()->routeIs('login') ? 'bg-gray-700 text-white' : 'text-gray-300' }}">
                 Login
             </a>
         @endguest
