@@ -73,7 +73,7 @@
         const params = new URLSearchParams({ search: search, page: page });
 
         try {
-            const response = await fetch(`/students/data?${params}`, {
+            const response = await fetch(`{{ url('/students/data') }}?${params}`, {
                 headers: { 'Accept': 'application/json' },
                 signal: studentController.signal
             });
@@ -121,9 +121,9 @@
                 <td class="whitespace-nowrap px-4 py-3">${escapeHtml(student.phone)}</td>
                 <td class="whitespace-nowrap px-4 py-3">${formatDate(student.date_of_birth)}</td>
                 <td class="whitespace-nowrap px-4 py-3">
-                    <a href="/students/${student.id}" class="mr-3 font-medium text-blue-600 hover:underline">View</a>
-                    <a href="/students/${student.id}/edit" class="mr-3 font-medium text-blue-600 hover:underline">Edit</a>
-                    <form action="/students/${student.id}" method="POST" class="inline"
+                    <a href="{{ url('/students') }}/${student.id}" class="mr-3 font-medium text-blue-600 hover:underline">View</a>
+                    <a href="{{ url('/students') }}/${student.id}/edit" class="mr-3 font-medium text-blue-600 hover:underline">Edit</a>
+                    <form action="{{ url('/students') }}/${student.id}" method="POST" class="inline"
                           onsubmit="return confirm('Delete this student?');">
                         <input type="hidden" name="_token" value="${csrfToken}" autocomplete="off">
                         <input type="hidden" name="_method" value="DELETE">

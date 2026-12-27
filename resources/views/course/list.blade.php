@@ -82,7 +82,7 @@
             const params = new URLSearchParams({ search: search });
 
             // Send a fetch request to the /courses/search route
-            const response = await fetch(`/courses/search?${params}`, {
+            const response = await fetch(`{{ url('/courses/search') }}?${params}`, {
                 headers: { 'Accept': 'application/json' },
                 signal: searchController.signal
             });
@@ -135,9 +135,9 @@
             <td class="whitespace-nowrap px-4 py-3">${escapeHtml(course.difficulty)}</td>
             <td class="whitespace-nowrap px-4 py-3">${active ? 'Yes' : 'No'}</td>
             <td class="whitespace-nowrap px-4 py-3">
-                <a href="/courses/${course.id}" class="mr-3 font-medium text-blue-600 hover:underline">View</a>
-                <a href="/courses/${course.id}/edit" class="mr-3 font-medium text-blue-600 hover:underline">Edit</a>
-                <form action="/courses/${course.id}" method="POST" class="inline"
+                <a href="{{ url('/courses') }}/${course.id}" class="mr-3 font-medium text-blue-600 hover:underline">View</a>
+                <a href="{{ url('/courses') }}/${course.id}/edit" class="mr-3 font-medium text-blue-600 hover:underline">Edit</a>
+                <form action="{{ url('/courses') }}/${course.id}" method="POST" class="inline"
                       onsubmit="return confirm('Are you sure you want to delete this record?')">
                     <input type="hidden" name="_token" value="${csrfToken}">
                     <input type="hidden" name="_method" value="DELETE">
